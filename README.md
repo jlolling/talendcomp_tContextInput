@@ -1,18 +1,28 @@
-# Talend tContextInput
-A Talend component which simplifies the context load and make it much better transparent and comfortable.
-Please refer to the documentation: https://github.com/jlolling/talendcomp_tContextInput/blob/master/doc/tContextInput.pdf
+# Talend component tContextInput
 
+Loads context variables from properties files and shows which variable got its value from which file. File filters with wildcards, includes, placeholders and encrypted passwords are supported, and child jobs can share the loaded variables.
 
-Java 17 is required since version 5.3 (Talend 8 or [Talaxie](https://talaxie.github.io/)).
+![Example job](doc/tContextInput_settings.png)
 
-## Values in the properties files
+## Documentation
 
-The values are converted into the type of the context variable. If this is not possible, the component fails and names the variable.
+- [tContextInput](doc/tContextInput.md): settings, properties files, type conversion, placeholders, includes, passwords, child jobs, troubleshooting
 
-* **Integer, Double, BigDecimal**: the whole value must be a number with a dot as decimal separator, commas are only accepted as thousands separators. For Integer decimals are cut off.
-* **Long, Short, Float, BigInteger**: as in Java, without thousands separators.
-* **Date**: optional with the pattern in front (`dd.MM.yyyy;25.12.2024`), otherwise common patterns are tried. Ambiguous dates like `04/05/2024` are read as month/day/year. A time zone after the time (`Z`, `+01:00`, `@Europe/Berlin`) is respected, without one the time zone of the job is used.
-* An empty value is null.
+## Compatibility
+
+The component works with Talend Studio and with [Talaxie](https://talaxie.github.io/), the open source alternative to Talend Studio.
+Since version 5.3 it needs a Studio and job runtime with Java 17 (Talend 8 or Talaxie).
+
+## Build and tests
+
+```bash
+mvn clean install       # test, assemble the component into target/components
+```
+
+- `TestContextLoad`, `TestFileFilterConfig`: loading the files, test data in `src/test/resources/context`.
+- `TestTypeUtil`: conversion of the values.
+- `TestTemplates`: translates and compiles the javajet templates and generates them with the default settings ([mock-talend-javajet](https://github.com/jlolling/mock-talend-javajet)).
+- `TestTemplatesGenerated`: generates the job code from the real templates, compiles and runs it.
 
 ## Release notes
 
