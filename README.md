@@ -22,4 +22,5 @@ The values are converted into the type of the context variable. If this is not p
 * **Changed behaviour:** numbers out of the range of an Integer now cause an error instead of a wrong number.
 * **Changed behaviour:** dates are parsed strictly. `25/12/2024` is no longer read as month 25, a two-digit year no longer leads to the year 24, and the pattern of one variable no longer influences other variables.
 * **Changed behaviour:** `2024-12-25 12:30` is read as hours and minutes instead of minutes and seconds, the time of `2024-12-25T10:15:30` is no longer lost, and a time zone is respected.
+* commons-io updated from 2.11.0 to 2.14.0 (security fix).
 * The error message contains the reason and is available as return value `ERROR_MESSAGE`.
