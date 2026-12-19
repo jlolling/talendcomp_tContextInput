@@ -166,7 +166,9 @@
 <%		} %>
 		} // if (<%=cid%>.isPropertyValueLoadedFromFile("<%=param.getName()%>")
 	} catch (Exception ex) {
-		throw new Exception("Error loading value from context variable: <%=param.getName()%>", ex); 
+		String message = "Error loading value from context variable: <%=param.getName()%>: " + ex.getMessage();
+		globalMap.put("<%=cid%>_ERROR_MESSAGE", message);
+		throw new Exception(message, ex); 
 	}
 <%	} // for (IContextParameter param : ctxParamList)
 	String contextVarConnName = null;
