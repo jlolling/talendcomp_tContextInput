@@ -7,10 +7,12 @@ import org.junit.Test;
 
 public class TestContextLoad {
 
+	private static final String TESTDATA = "src/test/resources/context";
+
 	@Test
 	public void testContextLoadFilter() throws Exception {
 		ContextLoader loader = new ContextLoader();
-		loader.addFileFilter("/var/testdata/context/*.properties", false);
+		loader.addFileFilter(TESTDATA + "/*.properties", false);
 		loader.loadProperties();
 		assertEquals(31, loader.countLoadedProperties());
 	}
@@ -18,7 +20,7 @@ public class TestContextLoad {
 	@Test
 	public void testContextLoadFilterPath() throws Exception {
 		ContextLoader loader = new ContextLoader();
-		loader.addFileFilter("/var/testdata/context/*.properties", false);
+		loader.addFileFilter(TESTDATA + "/*.properties", false);
 		loader.loadProperties();
 		String path = loader.getValueAsString("test_path",false,false);
 		assertEquals("path does not match", "c:\\test",  path);
@@ -27,7 +29,7 @@ public class TestContextLoad {
 	@Test
 	public void testContextCheckMissingFiles() throws Exception {
 		ContextLoader loader = new ContextLoader();
-		loader.addFileFilter("/var/testdata/context/missing.properties", false);
+		loader.addFileFilter(TESTDATA + "/missing.properties", false);
 		try {
 			loader.loadProperties();
 			assertTrue("missing file not detected", false);
@@ -41,7 +43,7 @@ public class TestContextLoad {
 		ContextLoader loader = new ContextLoader();
 		loader.addValueReplacement("{{ph1}}", "ph1-value");
 		loader.addValueReplacement("{{ph2}}", "ph2-value");
-		loader.addFileFilter("/var/testdata/context/placeholders.properties", false);
+		loader.addFileFilter(TESTDATA + "/placeholders.properties", false);
 		loader.loadProperties();
 		String expected = "value ph1-value ph2-value";
 		String actual = loader.getValueAsString("key1", false, false);
@@ -51,7 +53,7 @@ public class TestContextLoad {
 	@Test
 	public void testContextLoadDir() throws Exception {
 		ContextLoader loader = new ContextLoader();
-		loader.addFileFilter("/var/testdata/context/", false);
+		loader.addFileFilter(TESTDATA + "/", false);
 		loader.loadProperties();
 		for (String n : loader.getVariableNames()) {
 			System.out.println(n);
@@ -62,7 +64,7 @@ public class TestContextLoad {
 	@Test
 	public void testContextLoadWithIncludes() throws Exception {
 		ContextLoader loader = new ContextLoader();
-		loader.addFileFilter("/var/testdata/context/context_includes.properties", false);
+		loader.addFileFilter(TESTDATA + "/context_includes.properties", false);
 		loader.setEnableIncludes(true);
 		loader.setIncludeKeyFilter("^file_");
 		loader.loadProperties();
@@ -75,7 +77,7 @@ public class TestContextLoad {
 	@Test
 	public void testContextLoadWithIncludesAndAdditionalVars() throws Exception {
 		ContextLoader loader = new ContextLoader();
-		loader.addFileFilter("/var/testdata/context/context_includes.properties", false);
+		loader.addFileFilter(TESTDATA + "/context_includes.properties", false);
 		loader.setEnableIncludes(true);
 		loader.setIncludeKeyFilter("^file_");
 		loader.loadProperties();

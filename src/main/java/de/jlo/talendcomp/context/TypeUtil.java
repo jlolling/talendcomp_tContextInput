@@ -22,18 +22,18 @@ import java.sql.Timestamp;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.text.ParseException;
-import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 public final class TypeUtil {
 	
 	private static final Map<String, DecimalFormat> numberformatMap = new HashMap<String, DecimalFormat>();
 	private static final String DEFAULT_DATE_PATTERN = "yyyy-MM-dd HH:mm:ss.SSS";
-	private static final String DEFAULT_LOCALE = "en_UK";
+	private static final Pattern NUMBER_PATTERN = Pattern.compile("[+-]?(\\d+(\\.\\d*)?|\\d{1,3}(,\\d{3})+(\\.\\d*)?|\\.\\d+)([eE][+-]?\\d+)?");
 	
 	public TypeUtil() {}
 	
@@ -46,6 +46,39 @@ public final class TypeUtil {
 		}
 		return nf;
 	} 
+	
+	/**
+	 * Parses the whole text as number and fails if this is not possible.
+	 * The decimal separator is a dot, commas are only accepted as thousands separators
+	 * @param value the text
+	 * @return the number, never null
+	 * @throws Exception if the text is not a number
+	 */
+	private static BigDecimal parseNumber(String value) throws Exception {
+		String text = value.trim();
+		if (NUMBER_PATTERN.matcher(text).matches() == false) {
+			throw new Exception("Cannot convert: \"" + value + "\" into a number");
+		}
+		return new BigDecimal(text.replace(",", ""));
+	}
+	
+	/**
+	 * Takes care the number fits into an Integer, otherwise it would be silently changed into another number.
+	 * Decimals are allowed, they will be cut off.
+	 */
+	private static Integer toInteger(Number value) throws Exception {
+		BigDecimal number = null;
+		try {
+			number = new BigDecimal(value.toString());
+		} catch (NumberFormatException e) {
+			throw new Exception("Cannot convert: " + value + " into Integer", e); // NaN or Infinity
+		}
+		if (number.compareTo(BigDecimal.valueOf(Integer.MIN_VALUE - 1L)) <= 0 
+				|| number.compareTo(BigDecimal.valueOf(Integer.MAX_VALUE + 1L)) >= 0) {
+			throw new Exception("Cannot convert: " + value + " into Integer, the value is out of range");
+		}
+		return number.intValue();
+	}
 	
 	public static String toString(Object value) {
 		if (value == null) {
@@ -170,9 +203,11 @@ public final class TypeUtil {
 			if (valueStr == null || valueStr.isEmpty()) {
 				return null;
 			}
-			DecimalFormat decfrm = getNumberFormat(DEFAULT_LOCALE);
-			decfrm.setParseBigDecimal(false);
-			return decfrm.parse(valueStr).doubleValue();
+			String text = valueStr.trim();
+			if ("NaN".equals(text) || "Infinity".equals(text) || "-Infinity".equals(text)) {
+				return Double.valueOf(text);
+			}
+			return parseNumber(valueStr).doubleValue();
 		} else if (value != null) {
 			// we got no Date or String, we cannot handle it!
 			throw new Exception("convert object to Double failed because the given class: " + value.getClass().getName() + " cannot be converted to Double");
@@ -182,15 +217,13 @@ public final class TypeUtil {
 
 	public static Integer convertToInteger(Object value) throws Exception {
 		if (value instanceof Number) {
-			return ((Number) value).intValue();
+			return toInteger((Number) value);
 		} else if (value instanceof String) {
 			String valueStr = (String) value;
 			if (valueStr == null || valueStr.isEmpty()) {
 				return null;
 			}
-			DecimalFormat decfrm = getNumberFormat(DEFAULT_LOCALE);
-			decfrm.setParseBigDecimal(false);
-			return decfrm.parse(valueStr).intValue();
+			return toInteger(parseNumber(valueStr));
 		} else if (value != null) {
 			// we got no Date or String, we cannot handle it!
 			throw new Exception("convert object to Integer failed because the given class: " + value.getClass().getName() + " cannot be converted to Integer");
@@ -264,14 +297,7 @@ public final class TypeUtil {
 			if (valueStr == null || valueStr.isEmpty()) {
 				return null;
 			}
-			try {
-				DecimalFormat decfrm = getNumberFormat(DEFAULT_LOCALE);
-				decfrm.setParseBigDecimal(true);
-				ParsePosition pp = new ParsePosition(0);
-				return (BigDecimal) decfrm.parse(valueStr, pp);
-			} catch (RuntimeException e) {
-				throw new Exception("convertToBigDecimal:" + value + " failed:" + e.getMessage(), e);
-			}
+			return parseNumber(valueStr);
 		} else if (value != null) {
 			throw new Exception("convert object to BigDecimal failed because the given class: " + value.getClass().getName() + " cannot be converted to BigDecimal");
 		}
