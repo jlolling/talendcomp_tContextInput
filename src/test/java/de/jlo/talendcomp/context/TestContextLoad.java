@@ -2,25 +2,12 @@ package de.jlo.talendcomp.context;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assume.assumeTrue;
 
-import java.io.File;
-
-import org.junit.Before;
 import org.junit.Test;
 
-/**
- * Needs test data outside of the project, without them the tests are skipped.
- * Other folder: -Dcontext.testdata=/path/to/testdata/context
- */
 public class TestContextLoad {
 
-	private static final String TESTDATA = System.getProperty("context.testdata", "/var/testdata/context");
-
-	@Before
-	public void checkTestdata() {
-		assumeTrue("No test data in " + TESTDATA, new File(TESTDATA).isDirectory());
-	}
+	private static final String TESTDATA = "src/test/resources/context";
 
 	@Test
 	public void testContextLoadFilter() throws Exception {
